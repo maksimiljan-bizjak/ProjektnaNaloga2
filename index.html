@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pinterest — Creative Files</title>
+  <title>Pinterest</title>
   <link rel="icon" href="slike/ico2.ico" type="image/x-icon">
   <link rel="stylesheet" href="style.css">
+  <script src="slike/bazierCurve.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#bazier" aria-label="Pinterest home">
-  <img class="brand-logo" src="slike/svg.svg" alt="">
-  <span class="brand-name">Pinterest</span>
-  </a>
+      <img class="brand-logo" src="slike/svg.svg" alt="">
+      <span class="brand-name">Pinterest</span>
+    </a>
 
     <nav class="navigation" aria-label="File navigation">
       <a class="nav-link active" href="#bazier" data-tab="bazier">Bazier</a>
@@ -24,46 +25,49 @@
       <span class="search-icon" aria-hidden="true">⌕</span>
       <input type="search" placeholder="Search files" aria-label="Search files">
     </form>
-
     <div class="profile" title="Your profile">M</div>
   </header>
 
   <main>
     <section class="file-page active" id="bazier">
-      <div class="file-image">
-        <img src="slike/png.png" alt="PNG image shown in the Bazier tab">
-        <a class="download-button" href="slike/bazierCurve.js" download="javascript.js">
-          Download
-        </a>
-      </div>
       <div class="file-info">
-        <p class="eyebrow">JAVASCRIPT FILE</p>
-        <h1>Bazier</h1>
-        <p class="description">
-          Preview the image here and download the JavaScript file associated
-          with the Bazier curve.
-        </p>
-        <div class="details">
-          <span>Preview</span><strong>png.png</strong>
-          <span>Download</span><strong>javascript.js</strong>
+        <p class="eyebrow">PINTEREST CURVE</p>
+        <h1>Bezier Curve</h1>
+        <div class="fact-card" id="factCard">
+          <h2>Did you know?</h2>
+          <ul>
+            <li>A Bézier curve is a mathematical curve used in computer graphics to create smooth, scalable shapes.</li>
+            <li>It is defined by control points that determine the curve's shape.</li>
+            <li>Bézier curves are used in vector graphics, animations, and font design.</li>
+          </ul>
+          <div class="drawing-controls">
+            <button class="draw-button" id="drawButton" type="button">Draw</button>
+            <button class="speed-button" id="speedButton" type="button" aria-expanded="false">Speed</button>
+          </div>
+          <div class="speed-panel" id="speedPanel" hidden>
+            <label for="speedRange">Select drawing speed:</label>
+            <input id="speedRange" type="range" min="1" max="5" value="3" aria-label="Drawing speed">
+            <output id="speedLabel" for="speedRange">Medium</output>
+            <button class="close-speed" id="closeSpeed" type="button">Close</button>
+          </div>
         </div>
+      </div>
+      <div class="file-image" id="curveImage">
+        <img class="preview-image" src="slike/png.png" alt="PNG preview for the Pinterest Bezier curve">
+        <canvas id="canv" class="draw-canvas" width="278" height="278" aria-label="Drawn Pinterest logo"></canvas>
+        <a class="download-button image-download" href="slike/bazierCurve.js" download="javascript.js">Download JS</a>
       </div>
     </section>
 
     <section class="file-page" id="svg">
       <div class="file-image">
         <img src="slike/svg.svg" alt="SVG file preview">
-        <a class="download-button" href="slike/svg.svg" download="image.svg">
-          Download
-        </a>
+        <a class="download-button" href="slike/svg.svg" download="image.svg">Download SVG</a>
       </div>
       <div class="file-info">
         <p class="eyebrow">VECTOR IMAGE</p>
         <h1>SVG</h1>
-        <p class="description">
-          A scalable vector image that stays sharp at any size. Preview it here
-          or download the original SVG file.
-        </p>
+        <p class="description">A scalable vector image that stays sharp at any size. Preview it here or download the original SVG file.</p>
         <div class="details">
           <span>File</span><strong>svg.svg</strong>
           <span>Format</span><strong>Scalable vector</strong>
@@ -74,16 +78,12 @@
     <section class="file-page" id="png">
       <div class="file-image">
         <img src="slike/png.png" alt="PNG image preview">
-        <a class="download-button" href="slike/png.png" download="image.png">
-          Download
-        </a>
+        <a class="download-button" href="slike/png.png" download="image.png">Download PNG</a>
       </div>
       <div class="file-info">
         <p class="eyebrow">IMAGE FILE</p>
         <h1>PNG</h1>
-        <p class="description">
-          Preview the PNG image and download a copy of the original file.
-        </p>
+        <p class="description">Preview the PNG image and download a copy of the original file.</p>
         <div class="details">
           <span>File</span><strong>png.png</strong>
           <span>Format</span><strong>PNG image</strong>
@@ -97,19 +97,12 @@
     const pages = document.querySelectorAll(".file-page");
 
     function showPage(pageId) {
-      pages.forEach(page => {
-        page.classList.toggle("active", page.id === pageId);
-      });
-
+      pages.forEach(page => page.classList.toggle("active", page.id === pageId));
       tabs.forEach(tab => {
         const selected = tab.dataset.tab === pageId;
         tab.classList.toggle("active", selected);
-
-        if (selected) {
-          tab.setAttribute("aria-current", "page");
-        } else {
-          tab.removeAttribute("aria-current");
-        }
+        if (selected) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
       });
     }
 
@@ -123,9 +116,121 @@
     });
 
     const startingPage = location.hash.slice(1);
-    if (["bazier", "svg", "png"].includes(startingPage)) {
-      showPage(startingPage);
+    if (["bazier", "svg", "png"].includes(startingPage)) showPage(startingPage);
+
+    const canvas = document.getElementById("canv");
+    const ctx = canvas.getContext("2d");
+    const previewImage = document.querySelector("#bazier .preview-image");
+    const speedRange = document.getElementById("speedRange");
+    const speedLabel = document.getElementById("speedLabel");
+    const speedNames = ["Very slow", "Slow", "Medium", "Fast", "Very fast"];
+    let drawingFrame = 0;
+    let drawingSpeed = Number(speedRange.value) || 3;
+    let canvasScale = 1;
+    let canvasOffsetX = 0;
+    let canvasOffsetY = 0;
+
+    document.getElementById("speedButton").addEventListener("click", () => {
+      const panel = document.getElementById("speedPanel");
+      panel.hidden = false;
+      document.getElementById("speedButton").setAttribute("aria-expanded", "true");
+    });
+
+    document.getElementById("closeSpeed").addEventListener("click", () => {
+      document.getElementById("speedPanel").hidden = true;
+      document.getElementById("speedButton").setAttribute("aria-expanded", "false");
+    });
+
+    speedRange.addEventListener("input", () => {
+      drawingSpeed = Number(speedRange.value) || 3;
+      speedLabel.textContent = speedNames[drawingSpeed - 1];
+    });
+
+    function sizeDrawingCanvas() {
+      const bounds = canvas.getBoundingClientRect();
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(bounds.width * pixelRatio));
+      canvas.height = Math.max(1, Math.round(bounds.height * pixelRatio));
+      canvasScale = Math.min(canvas.width, canvas.height) / 139;
+      canvasOffsetX = (canvas.width - 139 * canvasScale) / 2;
+      canvasOffsetY = (canvas.height - 139 * canvasScale) / 2;
     }
+
+    function recordCurveFromSuppliedScript() {
+      const commands = [];
+      const recorder = {
+        clearRect() {}, beginPath() {}, closePath() { commands.push({ type: "close" }); },
+        moveTo(x, y) { commands.push({ type: "move", x, y }); },
+        bezierCurveTo(...points) { commands.push({ type: "curve", points }); },
+        stroke() {}, fill() {}, set strokeStyle(value) {}, set fillStyle(value) {}
+      };
+      const originalGetContext = canvas.getContext;
+      canvas.getContext = () => recorder;
+      try { bezier("#e60023"); }
+      finally { canvas.getContext = originalGetContext; }
+      return commands.filter(command => command.type === "move" || command.type === "curve");
+    }
+
+    function partialCurve(points, t) {
+      const mix = (a, b) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      const p0 = { x: points[0], y: points[1] };
+      const p1 = { x: points[2], y: points[3] };
+      const p2 = { x: points[4], y: points[5] };
+      const p3 = { x: points[6], y: points[7] };
+      const a = mix(p0, p1), b = mix(p1, p2), c = mix(p2, p3);
+      const d = mix(a, b), e = mix(b, c), end = mix(d, e);
+      return [p0.x, p0.y, a.x, a.y, d.x, d.y, end.x, end.y];
+    }
+
+    function drawProgress(commands, progress) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(canvasScale, 0, 0, canvasScale, canvasOffsetX, canvasOffsetY);
+      ctx.lineWidth = 0.65;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#e60023";
+      ctx.fillStyle = "#e60023";
+      ctx.beginPath();
+
+      const curves = commands.filter(command => command.type === "curve");
+      const finished = Math.floor(progress);
+      const fraction = progress - finished;
+      let move = commands.find(command => command.type === "move");
+      if (move) ctx.moveTo(move.x, move.y);
+      for (let i = 0; i < Math.min(finished, curves.length); i++) {
+        ctx.bezierCurveTo(...curves[i].points);
+      }
+      if (finished < curves.length && fraction > 0) {
+        ctx.bezierCurveTo(...partialCurve(curves[finished].points, fraction));
+      }
+      ctx.stroke();
+
+      if (progress >= curves.length) {
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    document.getElementById("drawButton").addEventListener("click", () => {
+      cancelAnimationFrame(drawingFrame);
+      const commands = recordCurveFromSuppliedScript();
+      const totalCurves = commands.filter(command => command.type === "curve").length;
+      const duration = 6500 / (Number(speedRange.value) || drawingSpeed || 3);
+      previewImage.classList.add("hidden");
+      canvas.classList.add("visible");
+
+      requestAnimationFrame(() => {
+        sizeDrawingCanvas();
+        const started = performance.now();
+        function animate(now) {
+          const progress = Math.min(1, (now - started) / duration) * totalCurves;
+          drawProgress(commands, progress);
+          if (progress < totalCurves) drawingFrame = requestAnimationFrame(animate);
+        }
+        drawingFrame = requestAnimationFrame(animate);
+      });
+    });
   </script>
 </body>
 </html>
