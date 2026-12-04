@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pinterest — Creative Files</title>
+  <link rel="icon" href="slike/ico2.ico" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#bazier" aria-label="Pinterest home">
+  <img class="brand-logo" src="slike/svg.svg" alt="">
+  <span class="brand-name">Pinterest</span>
+  </a>
+
+    <nav class="navigation" aria-label="File navigation">
+      <a class="nav-link active" href="#bazier" data-tab="bazier">Bazier</a>
+      <a class="nav-link" href="#svg" data-tab="svg">SVG</a>
+      <a class="nav-link" href="#png" data-tab="png">PNG</a>
+    </nav>
+
+    <form class="search" role="search" onsubmit="return false;">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Search files" aria-label="Search files">
+    </form>
+
+    <div class="profile" title="Your profile">M</div>
+  </header>
+
+  <main>
+    <section class="file-page active" id="bazier">
+      <div class="file-image">
+        <img src="slike/png.png" alt="PNG image shown in the Bazier tab">
+        <a class="download-button" href="slike/bazierCurve.js" download="javascript.js">
+          Download
+        </a>
+      </div>
+      <div class="file-info">
+        <p class="eyebrow">JAVASCRIPT FILE</p>
+        <h1>Bazier</h1>
+        <p class="description">
+          Preview the image here and download the JavaScript file associated
+          with the Bazier curve.
+        </p>
+        <div class="details">
+          <span>Preview</span><strong>png.png</strong>
+          <span>Download</span><strong>javascript.js</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="file-page" id="svg">
+      <div class="file-image">
+        <img src="slike/svg.svg" alt="SVG file preview">
+        <a class="download-button" href="slike/svg.svg" download="image.svg">
+          Download
+        </a>
+      </div>
+      <div class="file-info">
+        <p class="eyebrow">VECTOR IMAGE</p>
+        <h1>SVG</h1>
+        <p class="description">
+          A scalable vector image that stays sharp at any size. Preview it here
+          or download the original SVG file.
+        </p>
+        <div class="details">
+          <span>File</span><strong>svg.svg</strong>
+          <span>Format</span><strong>Scalable vector</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="file-page" id="png">
+      <div class="file-image">
+        <img src="slike/png.png" alt="PNG image preview">
+        <a class="download-button" href="slike/png.png" download="image.png">
+          Download
+        </a>
+      </div>
+      <div class="file-info">
+        <p class="eyebrow">IMAGE FILE</p>
+        <h1>PNG</h1>
+        <p class="description">
+          Preview the PNG image and download a copy of the original file.
+        </p>
+        <div class="details">
+          <span>File</span><strong>png.png</strong>
+          <span>Format</span><strong>PNG image</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".nav-link[data-tab]");
+    const pages = document.querySelectorAll(".file-page");
+
+    function showPage(pageId) {
+      pages.forEach(page => {
+        page.classList.toggle("active", page.id === pageId);
+      });
+
+      tabs.forEach(tab => {
+        const selected = tab.dataset.tab === pageId;
+        tab.classList.toggle("active", selected);
+
+        if (selected) {
+          tab.setAttribute("aria-current", "page");
+        } else {
+          tab.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        const pageId = tab.dataset.tab;
+        showPage(pageId);
+        history.replaceState(null, "", "#" + pageId);
+      });
+    });
+
+    const startingPage = location.hash.slice(1);
+    if (["bazier", "svg", "png"].includes(startingPage)) {
+      showPage(startingPage);
+    }
+  </script>
+</body>
+</html>
